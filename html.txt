@@ -1,0 +1,243 @@
+html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maa Tulsi Study - Class 9th to 12th</title>
+    <style>
+        /* CSS कोड - डिजाइन और थीम */
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            /* श्री कृष्ण जी का सुंदर बैकग्राउंड */
+            background: url('https://images.unsplash.com') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+        }
+
+        /* लॉगिन ओवरले - गेस्ट के लिए रुकावट */
+        #login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .login-box {
+            background: #fff;
+            color: #333;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 0 20px #ff9800;
+        }
+
+        /* मुख्य वेबसाइट का स्टाइल */
+        header {
+            background: rgba(255, 152, 0, 0.9);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 50px;
+            background: rgba(0,0,0,0.6);
+        }
+
+        main {
+            max-width: 900px;
+            margin: 30px auto;
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .section-box {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 2px solid #ff9800;
+            border-radius: 10px;
+        }
+
+        h1, h2, h3 { color: #d35400; }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #d35400;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        button:hover { background: #e67e22; }
+
+        .post {
+            background: #fff3e0;
+            border-left: 5px solid #ff9800;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
+
+        .badge {
+            background: #ff9800;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- लॉगिन सेक्शन (सिर्फ लॉगिन करने वाले ही अंदर जा पाएंगे) -->
+    <div id="login-overlay">
+        <div class="login-box">
+            <h1 style="margin-top:0;">🙏 Maa Tulsi Study</h1>
+            <p>कक्षा 9वीं से 12वीं तक के नोट्स के लिए लॉगिन करें</p>
+            <input type="text" id="username" placeholder="अपना नाम लिखें...">
+            <br>
+            <button onclick="checkLogin()">वेबसाइट में प्रवेश करें</button>
+        </div>
+    </div>
+
+    <!-- मुख्य वेबसाइट कंटेंट -->
+    <header>
+        <h1>Maa Tulsi Study</h1>
+        <p>शिक्षा ही शक्ति है (कक्षा 9वीं - 12वीं)</p>
+    </header>
+
+    <nav>
+        <span>स्वागत है: <b id="user-display">User</b></span>
+        <button onclick="logout()" style="padding: 5px 15px; font-size: 12px;">Logout</button>
+    </nav>
+
+    <main id="main-site" style="display:none;">
+        
+        <!-- नोट्स अपलोड सेक्शन -->
+        <div class="section-box">
+            <h3>📚 नोट्स अपलोड करें</h3>
+            <div style="display:flex; gap: 10px;">
+                <select id="note-class" style="flex: 1;">
+                    <option>Class 9</option>
+                    <option>Class 10</option>
+                    <option>Class 11</option>
+                    <option>Class 12</option>
+                </select>
+                <select id="note-subject" style="flex: 1;">
+                    <option>Hindi</option>
+                    <option>English</option>
+                    <option>Maths</option>
+                    <option>Science/Physics</option>
+                    <option>Chemistry</option>
+                    <option>Biology</option>
+                </select>
+            </div>
+            <input type="text" id="note-title" placeholder="नोट्स का शीर्षक (e.g. Chapter 1 Notes)">
+            <button onclick="postContent('note')">Notes Upload करें</button>
+        </div>
+
+        <!-- सवाल जवाब सेक्शन -->
+        <div class="section-box">
+            <h3>❓ प्रश्न पूछें या उत्तर दें</h3>
+            <textarea id="qa-text" rows="3" placeholder="अपना प्रश्न यहाँ लिखें या किसी का उत्तर दें..."></textarea>
+            <button onclick="postContent('qa')">Post करें</button>
+        </div>
+
+        <!-- पोस्ट फीड -->
+        <h2>हालिया गतिविधियां (Feed)</h2>
+        <div id="feed-container">
+            <!-- यहाँ यूजर के पोस्ट दिखेंगे -->
+        </div>
+    </main>
+
+    <script>
+        // JavaScript कोड - लॉजिक और सुरक्षा
+
+        // ब्लॉक किए जाने वाले गंदे शब्दों की लिस्ट
+        const badWords = ["gali1", "gali2", "badword", "ganda", "pagal"]; 
+
+        function checkLogin() {
+            const name = document.getElementById("username").value;
+            if (name.trim().length < 2) {
+                alert("कृपया अपना सही नाम दर्ज करें!");
+                return;
+            }
+            document.getElementById("login-overlay").style.display = "none";
+            document.getElementById("main-site").style.display = "block";
+            document.getElementById("user-display").innerText = name;
+        }
+
+        function logout() {
+            location.reload(); // पेज रिफ्रेश करके वापस लॉगिन पर भेज देगा
+        }
+
+        function postContent(type) {
+            let content = "";
+            let titleInfo = "";
+
+            if (type === 'note') {
+                const title = document.getElementById("note-title").value;
+                const cls = document.getElementById("note-class").value;
+                const sub = document.getElementById("note-subject").value;
+                if (!title) return alert("शीर्षक भरें");
+                content = title;
+                titleInfo = `<span class="badge">${cls}</span> <span class="badge">${sub}</span>`;
+            } else {
+                content = document.getElementById("qa-text").value;
+                titleInfo = `<span class="badge">Q&A</span>`;
+                if (!content) return alert("कुछ लिखें");
+            }
+
+            // गंदी चीज़ों को चेक करना
+            let cleanContent = content.toLowerCase();
+            let hasBadWord = badWords.some(word => cleanContent.includes(word));
+
+            if (hasBadWord) {
+                alert("चेतावनी: आपने गंदी भाषा का प्रयोग किया है। यह पोस्ट ब्लॉक कर दी गई है!");
+                return;
+            }
+
+            // पोस्ट को फीड में जोड़ना
+            const feed = document.getElementById("feed-container");
+            const newPost = document.createElement("div");
+            newPost.className = "post";
+            
+            const now = new Date();
+            const time = now.toLocaleTimeString();
+
+            newPost.innerHTML = `
+                <div>${titleInfo} <strong>${document.getElementById("user-display").innerText}</strong> <small style="float:right">${time}</small></div>
+                <p style="margin: 10px 0 0 0;">${content}</p>
+            `;
+
+            feed.prepend(newPost);
+
+            // इनपुट साफ़ करना
+            document.getElementById("note-title").value = "";
+            document.getElementById("qa-text").value = "";
+        }
+    </script>
+</body>
+</html>
